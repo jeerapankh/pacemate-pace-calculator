@@ -49,13 +49,47 @@ function exactValue(cardId) {
   return value === undefined ? null : Number(value);
 }
 
+const calcGroups = {
+  time: { card: "remaining-time-card", error: "calc-time-error", inputs: ["remaining-hours", "remaining-minutes", "remaining-seconds"], label: "เวลา" },
+  distance: { card: "remaining-distance-card", error: "calc-distance-error", inputs: ["remaining-distance"], label: "ระยะทาง" },
+  pace: { card: "remaining-pace-card", error: "calc-pace-error", inputs: ["remaining-pace-min", "remaining-pace-sec"], label: "เพซ" }
+};
+
+function setInputHighlight(id, highlighted) {
+  $(id).closest(".input-wrap").classList.toggle("input-missing", highlighted);
+}
+
+function validationError(group, inputIds, message) {
+  inputIds.forEach((id) => setInputHighlight(id, true));
+  $(group.error).textContent = message;
+  throw new RangeError(message);
+}
+
+function clearCalcHighlights() {
+  Object.values(calcGroups).forEach((group) => {
+    group.inputs.forEach((id) => setInputHighlight(id, false));
+    $(group.error).textContent = "";
+  });
+}
+
+function missingInputsFor(target) {
+  const required = target === "pace" ? ["time", "distance"] : target === "time" ? ["distance", "pace"] : ["time", "pace"];
+  const missing = required.filter((name) => calcGroups[name].inputs.every((id) => !$(id).value.trim()));
+  missing.forEach((name) => {
+    const group = calcGroups[name];
+    group.inputs.forEach((id) => setInputHighlight(id, true));
+    $(group.error).textContent = `กรุณากรอก${group.label}ที่ต้องใช้คำนวณ`;
+  });
+  return missing.length > 0;
+}
+
 function readDistanceCard() {
   const exact = exactValue("remaining-distance-card");
   if (exact !== null) return exact;
   const text = $("remaining-distance").value.trim();
-  if (!/^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(text)) throw new RangeError("กรุณากรอกระยะทางมากกว่า 0");
+  if (!/^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(text)) validationError(calcGroups.distance, ["remaining-distance"], "กรุณากรอกระยะทางให้ถูกต้อง");
   const distance = Number(text.replace(",", "."));
-  if (!Number.isFinite(distance) || distance <= 0) throw new RangeError("กรุณากรอกระยะทางมากกว่า 0");
+  if (!Number.isFinite(distance) || distance <= 0) validationError(calcGroups.distance, ["remaining-distance"], "ระยะทางต้องมากกว่า 0");
   return distance;
 }
 
@@ -63,11 +97,13 @@ function readTimeCard() {
   const exact = exactValue("remaining-time-card");
   if (exact !== null) return exact;
   const parts = ["remaining-hours", "remaining-minutes", "remaining-seconds"].map((id) => $(id).value.trim());
-  if (!parts.some(Boolean) || !parts.every((part) => part === "" || /^\d+$/.test(part))) throw new RangeError("กรุณากรอกเวลาให้ถูกต้อง");
+  const malformed = parts.flatMap((part, index) => part !== "" && !/^\d+$/.test(part) ? [calcGroups.time.inputs[index]] : []);
+  if (malformed.length) validationError(calcGroups.time, malformed, "กรุณากรอกเวลาเป็นจำนวนเต็ม");
   const [hours, minutes, seconds] = parts.map((part) => part === "" ? 0 : Number(part));
-  if (minutes > 59 || seconds > 59) throw new RangeError("นาทีและวินาทีต้องอยู่ระหว่าง 0–59");
+  if (minutes > 59) validationError(calcGroups.time, ["remaining-minutes"], "นาทีต้องอยู่ระหว่าง 0–59");
+  if (seconds > 59) validationError(calcGroups.time, ["remaining-seconds"], "วินาทีต้องอยู่ระหว่าง 0–59");
   const total = totalTime(hours, minutes, seconds);
-  if (!Number.isSafeInteger(total) || total <= 0) throw new RangeError("กรุณากรอกเวลามากกว่า 0");
+  if (!Number.isSafeInteger(total) || total <= 0) validationError(calcGroups.time, calcGroups.time.inputs, "เวลาต้องมากกว่า 0 และอยู่ในช่วงที่คำนวณได้");
   return total;
 }
 
@@ -75,11 +111,12 @@ function readPaceCard() {
   const exact = exactValue("remaining-pace-card");
   if (exact !== null) return exact;
   const parts = [$("remaining-pace-min").value.trim(), $("remaining-pace-sec").value.trim()];
-  if (!parts.some(Boolean) || !parts.every((part) => part === "" || /^\d+$/.test(part))) throw new RangeError("กรุณากรอกเพซให้ถูกต้อง");
+  const malformed = parts.flatMap((part, index) => part !== "" && !/^\d+$/.test(part) ? [calcGroups.pace.inputs[index]] : []);
+  if (malformed.length) validationError(calcGroups.pace, malformed, "กรุณากรอกเพซเป็นจำนวนเต็ม");
   const [minutes, seconds] = parts.map((part) => part === "" ? 0 : Number(part));
-  if (seconds > 59) throw new RangeError("วินาทีของเพซต้องอยู่ระหว่าง 0–59");
+  if (seconds > 59) validationError(calcGroups.pace, ["remaining-pace-sec"], "วินาทีของเพซต้องอยู่ระหว่าง 0–59");
   const pace = totalTime(0, minutes, seconds);
-  if (!Number.isSafeInteger(pace) || pace <= 0) throw new RangeError("กรุณากรอกเพซมากกว่า 0");
+  if (!Number.isSafeInteger(pace) || pace <= 0) validationError(calcGroups.pace, calcGroups.pace.inputs, "เพซต้องมากกว่า 0 และอยู่ในช่วงที่คำนวณได้");
   return pace;
 }
 
@@ -97,8 +134,9 @@ function displayPaceCard(value) {
 }
 
 function calculateCard(target) {
-  const error = $(`calc-${target}-error`);
   const cardId = `remaining-${target}-card`;
+  clearCalcHighlights();
+  if (missingInputsFor(target)) return;
   try {
     let result;
     if (target === "pace") result = readTimeCard() / readDistanceCard();
@@ -110,22 +148,24 @@ function calculateCard(target) {
     if (target === "pace") displayPaceCard(result);
     if (target === "time") displayTimeCard(result);
     if (target === "distance") $("remaining-distance").value = result < 0.0005 ? "< 0.001" : result.toFixed(3);
-    error.textContent = "";
   } catch (err) {
-    error.textContent = err.message;
+    const targetError = $(`calc-${target}-error`);
+    if (!Object.values(calcGroups).some((group) => $(group.error).textContent)) targetError.textContent = err.message;
   }
 }
 
 document.querySelectorAll("[data-calculate]").forEach((button) => button.addEventListener("click", () => calculateCard(button.dataset.calculate)));
 document.querySelectorAll("[data-clear]").forEach((button) => button.addEventListener("click", () => {
   const card = $(button.dataset.clear);
-  card.querySelectorAll("input").forEach((input) => { input.value = ""; });
+  card.querySelectorAll("input").forEach((input) => { input.value = ""; setInputHighlight(input.id, false); });
   delete card.dataset.rawValue;
   card.querySelector(".calc-error").textContent = "";
 }));
 document.querySelectorAll("#remaining-time-card input, #remaining-distance-card input, #remaining-pace-card input").forEach((input) => input.addEventListener("input", () => {
-  delete input.closest(".calc-card").dataset.rawValue;
-  input.closest(".calc-card").querySelector(".calc-error").textContent = "";
+  const card = input.closest(".calc-card");
+  delete card.dataset.rawValue;
+  card.querySelectorAll("input").forEach((field) => setInputHighlight(field.id, false));
+  card.querySelector(".calc-error").textContent = "";
 }));
 
 const inputsByPanel = {
