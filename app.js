@@ -46,10 +46,10 @@ function updateDistance() {
 
 function updateRemainingPace() {
   const rawDistance = $("remaining-distance").value.trim();
-  const distanceValid = /^(?:\\d+(?:[.,]\\d+)?|[.,]\\d+)$/.test(rawDistance);
+  const distanceValid = /^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(rawDistance);
   const distance = distanceValid ? Number(rawDistance.replace(",", ".")) : 0;
   const parts = ["remaining-hours", "remaining-minutes", "remaining-seconds"].map((id) => $(id).value.trim());
-  const timeValid = parts.some(Boolean) && parts.every((part) => part === "" || /^\\d+$/.test(part));
+  const timeValid = parts.some(Boolean) && parts.every((part) => part === "" || /^\d+$/.test(part));
   const [hours, minutes, seconds] = parts.map((part) => part === "" ? 0 : Number(part));
   const total = totalTime(hours, minutes, seconds);
   const error = $("remaining-error");
@@ -95,7 +95,8 @@ document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click",
   });
 }));
 
-Object.entries(inputsByPanel).forEach(([key, ids]) => ids.forEach((id) => $(id).addEventListener("input", updateByPanel[key])));\n["remaining-distance", "remaining-hours", "remaining-minutes", "remaining-seconds"].forEach((id) => $(id).addEventListener("input", updateRemainingPace));
+Object.entries(inputsByPanel).forEach(([key, ids]) => ids.forEach((id) => $(id).addEventListener("input", updateByPanel[key])));
+["remaining-distance", "remaining-hours", "remaining-minutes", "remaining-seconds"].forEach((id) => $(id).addEventListener("input", updateRemainingPace));
 updatePace();
 updateTime();
 updateDistance();
