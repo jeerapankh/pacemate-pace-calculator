@@ -21,7 +21,7 @@
       <p>คำนวณเพซ เวลา และระยะทางได้ในที่เดียว<br class="mobile-break" /> แล้วออกไปวิ่งตามแผนของคุณ</p>
     </section>
 
-    <section class="calculator" aria-label="เครื่องคำนวณเพซ">
+    <section id="calculator-view" class="calculator" aria-label="เครื่องคำนวณเพซ">
       <div class="tabs" role="tablist" aria-label="เลือกวิธีคำนวณ">
         <button class="tab active" id="tab-pace" role="tab" aria-selected="true" aria-controls="panel-pace">หาเพซ</button>
         <button class="tab" id="tab-time" role="tab" aria-selected="false" aria-controls="panel-time">หาเวลา</button>
@@ -33,7 +33,7 @@
         <div class="panel-heading"><div><span class="step-label">01 / PACE</span><h2>ต้องวิ่งเพซเท่าไหร่?</h2></div><span class="panel-icon">⌁</span></div>
         <p class="panel-desc">ใส่ระยะทางและเวลาที่ต้องการเข้าเส้นชัย</p>
         <div class="field-grid">
-          <label class="field"><span>ระยะทาง</span><div class="input-wrap"><input id="pace-distance" inputmode="decimal" type="number" min="0.01" step="0.01" value="10.5" /><span class="unit">กม.</span></div></label>
+          <label class="field"><span>ระยะทาง</span><div class="input-wrap"><input id="pace-distance" inputmode="decimal" type="number" min="0.01" step="0.01" value="10.5" /><span class="unit">กม.</span></div><div class="preset-row" aria-label="เลือกระยะมาตรฐาน"><button type="button" data-distance="5">5K</button><button type="button" data-distance="10">10K</button><button type="button" data-distance="21.0975">Half</button><button type="button" data-distance="42.195">Marathon</button></div></label>
           <label class="field"><span>เวลาที่ต้องการ</span><div class="time-inputs"><div class="input-wrap"><input id="pace-hours" inputmode="numeric" type="number" min="0" max="99" value="1" /><span class="unit">ชม.</span></div><div class="input-wrap"><input id="pace-minutes" inputmode="numeric" type="number" min="0" max="59" value="10" /><span class="unit">นาที</span></div><div class="input-wrap"><input id="pace-seconds" inputmode="numeric" type="number" min="0" max="59" value="0" /><span class="unit">วิ.</span></div></div></label>
         </div>
         <div class="result" aria-live="polite"><div><span class="result-label">เพซเป้าหมาย</span><span class="result-sub">ต่อนาที / กิโลเมตร</span></div><div class="result-value"><strong id="pace-result">6:40</strong><span>นาที/กม.</span></div></div>
@@ -44,7 +44,7 @@
         <div class="panel-heading"><div><span class="step-label">02 / FINISH TIME</span><h2>จะใช้เวลาวิ่งเท่าไหร่?</h2></div><span class="panel-icon">◷</span></div>
         <p class="panel-desc">ใส่ระยะทางและเพซเฉลี่ยที่คุณวิ่งได้</p>
         <div class="field-grid">
-          <label class="field"><span>ระยะทาง</span><div class="input-wrap"><input id="time-distance" inputmode="decimal" type="number" min="0.01" step="0.01" value="21" /><span class="unit">กม.</span></div></label>
+          <label class="field"><span>ระยะทาง</span><div class="input-wrap"><input id="time-distance" inputmode="decimal" type="number" min="0.01" step="0.01" value="21" /><span class="unit">กม.</span></div><div class="preset-row" aria-label="เลือกระยะมาตรฐาน"><button type="button" data-distance="5">5K</button><button type="button" data-distance="10">10K</button><button type="button" data-distance="21.0975">Half</button><button type="button" data-distance="42.195">Marathon</button></div></label>
           <label class="field"><span>เพซเฉลี่ย</span><div class="time-inputs pace-fields"><div class="input-wrap"><input id="time-pace-min" inputmode="numeric" type="number" min="0" max="99" value="8" /><span class="unit">นาที</span></div><div class="input-wrap"><input id="time-pace-sec" inputmode="numeric" type="number" min="0" max="59" value="30" /><span class="unit">วิ.</span></div><span class="per-km">/ กม.</span></div></label>
         </div>
         <div class="result"><div><span class="result-label">เวลาที่ใช้</span><span class="result-sub">เมื่อวิ่งด้วยเพซคงที่</span></div><div class="result-value"><strong id="time-result">2:58:30</strong></div></div>
@@ -65,7 +65,7 @@
         <div class="panel-heading"><div><span class="step-label">04 / REMAINING PACE</span><h2>ระยะที่เหลือต้องรักษาเพซเท่าไหร่?</h2></div><span class="panel-icon">⌁</span></div>
         <p class="panel-desc">ใส่ระยะทางและเวลาที่เหลือ เพื่อดูเพซเฉลี่ยที่ต้องรักษาให้ทันเวลา</p>
         <div class="field-grid">
-          <label class="field"><span>ระยะทางที่เหลือ</span><div class="input-wrap"><input id="remaining-distance" inputmode="decimal" type="text" placeholder="เช่น 4" /><span class="unit">กม.</span></div></label>
+          <label class="field"><span>ระยะทางที่เหลือ</span><div class="input-wrap"><input id="remaining-distance" inputmode="decimal" type="text" placeholder="เช่น 4" /><span class="unit">กม.</span></div><div class="preset-row" aria-label="เลือกระยะมาตรฐาน"><button type="button" data-distance="5">5K</button><button type="button" data-distance="10">10K</button><button type="button" data-distance="21.0975">Half</button><button type="button" data-distance="42.195">Marathon</button></div></label>
           <label class="field"><span>เวลาที่เหลือ</span><div class="time-inputs"><div class="input-wrap"><input id="remaining-hours" inputmode="numeric" type="number" min="0" step="1" placeholder="ชม." /><span class="unit">ชม.</span></div><div class="input-wrap"><input id="remaining-minutes" inputmode="numeric" type="number" min="0" max="59" step="1" placeholder="นาที" /><span class="unit">นาที</span></div><div class="input-wrap"><input id="remaining-seconds" inputmode="numeric" type="number" min="0" max="59" step="1" placeholder="วิ." /><span class="unit">วิ.</span></div></div></label>
         </div>
         <div class="result" aria-live="polite"><div><span class="result-label">เพซที่ต้องรักษา</span><span class="result-sub">ต้องไม่ช้ากว่าเพซนี้โดยเฉลี่ย</span></div><div class="result-value"><strong id="remaining-result">—</strong><span>นาที/กม.</span></div></div>
@@ -75,7 +75,12 @@
       <div class="card-footer"><span class="lock-icon">◈</span> คำนวณบนอุปกรณ์ของคุณ · ไม่ส่งข้อมูลออกไป</div>
     </section>
 
-    <footer class="footer"><span>PACE IS PERSONAL.</span><span>วิ่งในจังหวะที่เป็นคุณ <span class="footer-spark">✳</span></span></footer>
+        <section id="pace-chart-view" class="pace-chart-view" aria-label="ตาราง Pace Chart" hidden>
+      <div class="chart-heading"><span class="step-label">PACE CHART</span><h2>ตารางความเร็วและเพซ</h2><p>เลือกดูความสัมพันธ์ระหว่างความเร็วกับเพซต่อกิโลเมตรและไมล์</p></div>
+      <div class="chart-scroll"><table><thead><tr><th>กม./ชม.</th><th>ไมล์/ชม.</th><th>นาที/กม.</th><th>นาที/ไมล์</th></tr></thead><tbody id="pace-chart-rows"></tbody></table></div>
+    </section>
+    <nav class="bottom-tabs" aria-label="เมนูหลัก"><button class="bottom-tab active" id="show-calculator" type="button" aria-pressed="true"><span>◷</span>Calculator</button><button class="bottom-tab" id="show-chart" type="button" aria-pressed="false"><span>⌁</span>Pace Chart</button></nav>
+<footer class="footer"><span>PACE IS PERSONAL.</span><span>วิ่งในจังหวะที่เป็นคุณ <span class="footer-spark">✳</span></span></footer>
   </main>
   <script src="app.js"></script>
 </body>
