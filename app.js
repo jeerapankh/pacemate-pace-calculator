@@ -133,7 +133,7 @@ const inputsByPanel = {
   time: ["time-distance", "time-pace-min", "time-pace-sec"],
   distance: ["distance-hours", "distance-minutes", "distance-seconds", "distance-pace-min", "distance-pace-sec"]
 };
-const updateByPanel = { pace: updatePace, time: updateTime, distance: updateDistance, remaining: updateRemainingPace };
+const updateByPanel = { pace: updatePace, time: updateTime, distance: updateDistance };
 
 document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
   const key = tab.id.replace("tab-", "");
