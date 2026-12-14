@@ -44,12 +44,42 @@ function updateDistance() {
   $("distance-result").textContent = duration > 0 && pace > 0 ? (duration / pace).toFixed(2) : "—";
 }
 
+function updateRemainingPace() {
+  const rawDistance = $("remaining-distance").value.trim();
+  const distanceValid = /^(?:\\d+(?:[.,]\\d+)?|[.,]\\d+)$/.test(rawDistance);
+  const distance = distanceValid ? Number(rawDistance.replace(",", ".")) : 0;
+  const parts = ["remaining-hours", "remaining-minutes", "remaining-seconds"].map((id) => $(id).value.trim());
+  const timeValid = parts.some(Boolean) && parts.every((part) => part === "" || /^\\d+$/.test(part));
+  const [hours, minutes, seconds] = parts.map((part) => part === "" ? 0 : Number(part));
+  const total = totalTime(hours, minutes, seconds);
+  const error = $("remaining-error");
+
+  if (!rawDistance && parts.every((part) => !part)) {
+    $("remaining-result").textContent = "—";
+    error.textContent = "";
+    return;
+  }
+  if (!distanceValid || !Number.isFinite(distance) || distance <= 0) {
+    $("remaining-result").textContent = "—";
+    error.textContent = "กรุณากรอกระยะทางที่เหลือให้มากกว่า 0";
+    return;
+  }
+  if (!timeValid || minutes > 59 || seconds > 59 || !Number.isSafeInteger(total) || total <= 0) {
+    $("remaining-result").textContent = "—";
+    error.textContent = "กรุณากรอกเวลาที่เหลือให้ถูกต้อง (นาทีและวินาที 0–59)";
+    return;
+  }
+
+  error.textContent = "";
+  $("remaining-result").textContent = paceClock(total / distance);
+}
+
 const inputsByPanel = {
   pace: ["pace-distance", "pace-hours", "pace-minutes", "pace-seconds"],
   time: ["time-distance", "time-pace-min", "time-pace-sec"],
   distance: ["distance-hours", "distance-minutes", "distance-seconds", "distance-pace-min", "distance-pace-sec"]
 };
-const updateByPanel = { pace: updatePace, time: updateTime, distance: updateDistance };
+const updateByPanel = { pace: updatePace, time: updateTime, distance: updateDistance, remaining: updateRemainingPace };
 
 document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
   const key = tab.id.replace("tab-", "");
@@ -65,7 +95,7 @@ document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click",
   });
 }));
 
-Object.entries(inputsByPanel).forEach(([key, ids]) => ids.forEach((id) => $(id).addEventListener("input", updateByPanel[key])));
+Object.entries(inputsByPanel).forEach(([key, ids]) => ids.forEach((id) => $(id).addEventListener("input", updateByPanel[key])));\n["remaining-distance", "remaining-hours", "remaining-minutes", "remaining-seconds"].forEach((id) => $(id).addEventListener("input", updateRemainingPace));
 updatePace();
 updateTime();
 updateDistance();
