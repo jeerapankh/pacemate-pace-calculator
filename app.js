@@ -97,6 +97,31 @@ document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click",
 
 Object.entries(inputsByPanel).forEach(([key, ids]) => ids.forEach((id) => $(id).addEventListener("input", updateByPanel[key])));
 ["remaining-distance", "remaining-hours", "remaining-minutes", "remaining-seconds"].forEach((id) => $(id).addEventListener("input", updateRemainingPace));
+document.querySelectorAll(".preset-row button").forEach((button) => button.addEventListener("click", () => {
+  const input = button.closest(".field").querySelector("input");
+  input.value = button.dataset.distance;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}));
+
+$("pace-chart-rows").innerHTML = Array.from({ length: 171 }, (_, index) => {
+  const kph = (70 + index) / 10;
+  const paceKm = 3600 / kph;
+  const paceMile = paceKm * 1.609344;
+  return `<tr><td>${kph.toFixed(1)}</td><td>${(kph / 1.609344).toFixed(2)}</td><td>${paceClock(paceKm)}</td><td>${paceClock(paceMile)}</td></tr>`;
+}).join("");
+
+function showView(view) {
+  const calculator = view === "calculator";
+  $("calculator-view").hidden = !calculator;
+  $("pace-chart-view").hidden = calculator;
+  $("show-calculator").classList.toggle("active", calculator);
+  $("show-calculator").setAttribute("aria-pressed", String(calculator));
+  $("show-chart").classList.toggle("active", !calculator);
+  $("show-chart").setAttribute("aria-pressed", String(!calculator));
+}
+$("show-calculator").addEventListener("click", () => showView("calculator"));
+$("show-chart").addEventListener("click", () => showView("chart"));
+
 updatePace();
 updateTime();
 updateDistance();
