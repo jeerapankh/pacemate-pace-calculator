@@ -70,8 +70,15 @@ function updateRemainingPace() {
     return;
   }
 
+  const pace = total / distance;
+  if (!Number.isFinite(pace) || !Number.isSafeInteger(Math.ceil(pace))) {
+    $("remaining-result").textContent = "—";
+    error.textContent = "ค่าที่กรอกมีขนาดเกินกว่าที่ระบบคำนวณได้";
+    return;
+  }
+
   error.textContent = "";
-  $("remaining-result").textContent = paceClock(total / distance);
+  $("remaining-result").textContent = pace < 0.5 ? "< 0:01" : paceClock(pace);
 }
 
 const inputsByPanel = {
