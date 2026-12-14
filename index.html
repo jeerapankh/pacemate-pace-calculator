@@ -26,6 +26,7 @@
         <button class="tab active" id="tab-pace" role="tab" aria-selected="true" aria-controls="panel-pace">หาเพซ</button>
         <button class="tab" id="tab-time" role="tab" aria-selected="false" aria-controls="panel-time">หาเวลา</button>
         <button class="tab" id="tab-distance" role="tab" aria-selected="false" aria-controls="panel-distance">หาระยะทาง</button>
+        <button class="tab" id="tab-remaining" role="tab" aria-selected="false" aria-controls="panel-remaining">เพซระยะที่เหลือ</button>
       </div>
 
       <div class="panel active" id="panel-pace" role="tabpanel" aria-labelledby="tab-pace">
@@ -59,6 +60,17 @@
         </div>
         <div class="result"><div><span class="result-label">ระยะทางที่วิ่งได้</span><span class="result-sub">คำนวณจากเพซเฉลี่ย</span></div><div class="result-value"><strong id="distance-result">7.06</strong><span>กิโลเมตร</span></div></div>
         <div class="hint-card"><span class="hint-icon">✦</span><span>ระบบคำนวณระยะทางเป็นทศนิยม 2 ตำแหน่ง</span></div>
+      </div>
+      <div class="panel" id="panel-remaining" role="tabpanel" aria-labelledby="tab-remaining" hidden>
+        <div class="panel-heading"><div><span class="step-label">04 / REMAINING PACE</span><h2>ระยะที่เหลือต้องรักษาเพซเท่าไหร่?</h2></div><span class="panel-icon">⌁</span></div>
+        <p class="panel-desc">ใส่ระยะทางและเวลาที่เหลือ เพื่อดูเพซเฉลี่ยที่ต้องรักษาให้ทันเวลา</p>
+        <div class="field-grid">
+          <label class="field"><span>ระยะทางที่เหลือ</span><div class="input-wrap"><input id="remaining-distance" inputmode="decimal" type="text" placeholder="เช่น 4" /><span class="unit">กม.</span></div></label>
+          <label class="field"><span>เวลาที่เหลือ</span><div class="time-inputs"><div class="input-wrap"><input id="remaining-hours" inputmode="numeric" type="number" min="0" step="1" placeholder="ชม." /><span class="unit">ชม.</span></div><div class="input-wrap"><input id="remaining-minutes" inputmode="numeric" type="number" min="0" max="59" step="1" placeholder="นาที" /><span class="unit">นาที</span></div><div class="input-wrap"><input id="remaining-seconds" inputmode="numeric" type="number" min="0" max="59" step="1" placeholder="วิ." /><span class="unit">วิ.</span></div></div></label>
+        </div>
+        <div class="result" aria-live="polite"><div><span class="result-label">เพซที่ต้องรักษา</span><span class="result-sub">ต้องไม่ช้ากว่าเพซนี้โดยเฉลี่ย</span></div><div class="result-value"><strong id="remaining-result">—</strong><span>นาที/กม.</span></div></div>
+        <p id="remaining-error" class="error-note" role="alert" aria-live="polite"></p>
+        <div class="hint-card"><span class="hint-icon">✦</span><span>คำนวณจากเวลาที่เหลือ ÷ ระยะทางที่เหลือ และปัดผลเป็นวินาทีใกล้ที่สุด</span></div>
       </div>
       <div class="card-footer"><span class="lock-icon">◈</span> คำนวณบนอุปกรณ์ของคุณ · ไม่ส่งข้อมูลออกไป</div>
     </section>
