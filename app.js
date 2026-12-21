@@ -1,6 +1,12 @@
 const $ = (id) => document.getElementById(id);
 const numeric = (id) => Number($(id).value) || 0;
 const pad = (n) => String(n).padStart(2, "0");
+const updateCurrentTime = () => {
+  const now = new Date();
+  $("current-time").textContent = `ตอนนี้เวลา ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+};
+updateCurrentTime();
+setInterval(updateCurrentTime, 1000);
 const clock = (seconds, withHours = true) => {
   seconds = Math.max(0, Math.round(seconds));
   const h = Math.floor(seconds / 3600);
