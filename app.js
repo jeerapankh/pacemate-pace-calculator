@@ -1,5 +1,8 @@
 const $ = (id) => document.getElementById(id);
-const numeric = (id) => Number($(id).value) || 0;
+const numeric = (id) => {
+  const input = $(id);
+  return input.validity.valid ? input.valueAsNumber : NaN;
+};
 const pad = (n) => String(n).padStart(2, "0");
 const updateCurrentTime = () => {
   const now = new Date();
@@ -19,35 +22,49 @@ const paceClock = (seconds) => {
   return `${Math.floor(seconds / 60)}:${pad(seconds % 60)}`;
 };
 const totalTime = (h, m, s) => h * 3600 + m * 60 + s;
+const validResult = (value) => value > 0 && value <= Number.MAX_SAFE_INTEGER;
 
-function renderSplits(targetId, pace, distance) {
-  const marks = [1, 5, 10, 21.1].filter((d) => d < distance - 0.001);
-  if (distance > 0) marks.push(distance);
-  const unique = [...new Set(marks.map((d) => Math.round(d * 100) / 100))].slice(0, 8);
-  $(targetId).innerHTML = unique.map((d) => `<div class="split-item"><span>${d === distance ? "จบระยะ" : `${d} กม.`}</span><strong>${clock(pace * d)}</strong></div>`).join("");
+function renderSplits(targetId, pace, distance, finishTime) {
+  const marks = [1, 5, 10, 21.1].filter((d) => d < distance);
+  marks.push(distance);
+  $(targetId).innerHTML = marks.map((d) => {
+    const label = d === distance ? "จบระยะ" : `${d} กม.`;
+    const seconds = d === distance ? finishTime : pace * d;
+    return `<div class="split-item"><span>${label}</span><strong>${clock(seconds)}</strong></div>`;
+  }).join("");
 }
 
 function updatePace() {
   const distance = numeric("pace-distance");
   const total = totalTime(numeric("pace-hours"), numeric("pace-minutes"), numeric("pace-seconds"));
-  if (distance <= 0 || total <= 0) { $("pace-result").textContent = "—"; $("split-list").innerHTML = ""; return; }
-  const pace = total / distance;
+  const pace = validResult(distance) ? total / distance : NaN;
+  if (!validResult(pace)) {
+    $("pace-result").textContent = "—";
+    $("split-list").innerHTML = "";
+    return;
+  }
   $("pace-result").textContent = paceClock(pace);
-  renderSplits("split-list", pace, distance);
+  renderSplits("split-list", pace, distance, total);
 }
 
 function updateTime() {
   const distance = numeric("time-distance");
   const pace = totalTime(0, numeric("time-pace-min"), numeric("time-pace-sec"));
-  if (distance <= 0 || pace <= 0) { $("time-result").textContent = "—"; $("time-splits").innerHTML = ""; return; }
-  $("time-result").textContent = clock(pace * distance);
-  renderSplits("time-splits", pace, distance);
+  const total = pace * distance;
+  if (!validResult(total)) {
+    $("time-result").textContent = "—";
+    $("time-splits").innerHTML = "";
+    return;
+  }
+  $("time-result").textContent = clock(total);
+  renderSplits("time-splits", pace, distance, total);
 }
 
 function updateDistance() {
   const duration = totalTime(numeric("distance-hours"), numeric("distance-minutes"), numeric("distance-seconds"));
   const pace = totalTime(0, numeric("distance-pace-min"), numeric("distance-pace-sec"));
-  $("distance-result").textContent = duration > 0 && pace > 0 ? (duration / pace).toFixed(2) : "—";
+  const distance = duration / pace;
+  $("distance-result").textContent = validResult(distance) ? distance.toFixed(2) : "—";
 }
 
 function exactValue(cardId) {
@@ -195,7 +212,14 @@ document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click",
   });
 }));
 
-Object.entries(inputsByPanel).forEach(([key, ids]) => ids.forEach((id) => $(id).addEventListener("input", updateByPanel[key])));
+Object.entries(inputsByPanel).forEach(([key, ids]) => ids.forEach((id) => {
+  const input = $(id);
+  input.addEventListener("input", () => {
+    const field = input.closest(".field");
+    field.classList.toggle("invalid", Boolean(field.querySelector("input:invalid")));
+    updateByPanel[key]();
+  });
+}));
 document.querySelectorAll(".preset-row button").forEach((button) => button.addEventListener("click", () => {
   const input = button.closest(".field")?.querySelector("input") || button.closest(".calc-card")?.querySelector("#remaining-distance");
   if (!input) return;
